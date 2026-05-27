@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% set header_title = mod.title %}
+
+{% block content %}
+  <nav class="breadcrumb-bar">
+    <a href="{{ url_for('learn_index') }}">Checklist</a>
+    <span>/</span>
+    <span>{{ mod.week }}</span>
+  </nav>
+
+  <section class="profile-hero profile-hero--compact elevate">
+    <div>
+      <p class="eyebrow">{{ mod.week }}</p>
+      <h2>{{ mod.title }}</h2>
+      <p class="muted-block">{{ mod.goal }}</p>
+    </div>
+    <a class="button ghost" href="{{ url_for('learn_index') }}">All modules</a>
+  </section>
+
+  <section class="panel elevate">
+    <div class="section-heading compact">
+      <p class="eyebrow">Tasks</p>
+      <h2>Practice on the real site, then mark done on your checklist</h2>
+    </div>
+    <ul class="learn-task-list">
+      {% for t in mod.tasks %}
+        <li class="learn-task-row">
+          <div class="learn-task-main">
+            <span class="learn-task-title">{{ t.title }}</span>
+            {% if t.provider %}
+              <span class="learn-task-provider">{{ t.provider }}</span>
+            {% endif %}
+          </div>
+          <div class="learn-task-actions">
+            {% if t.external_url %}
+              <a class="button small primary" href="{{ t.external_url }}" target="_blank" rel="noopener noreferrer">
+                {{ t.external_label or ('Open — ' ~ (t.provider or 'resource')) }} ↗
+              </a>
+            {% endif %}
+            <a class="button small ghost" href="{{ url_for('learn_resource', slug=t.slug) }}">Checklist</a>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endblock %}

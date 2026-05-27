@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% set header_title = "OpenPrep" %}
+
+{% block content %}
+  <section class="home-hero elevate">
+    <p class="eyebrow">Personal workspace</p>
+    <h2>One profile, your checklist, your pace.</h2>
+    <p class="home-lede">
+      OpenPrep keeps <strong>your</strong> prep plan and progress. Nothing is shared until you open the optional directory for mentors or admins.
+    </p>
+    <div class="home-actions">
+      {% if active_profile_id %}
+        <a class="button primary glow" href="{{ url_for('student_detail', student_id=active_profile_id) }}">Open my workspace</a>
+        <a class="button" href="{{ url_for('learn_index') }}">Track checklist</a>
+      {% else %}
+        <a class="button primary glow" href="{{ url_for('join') }}">Quick join</a>
+        <a class="button" href="{{ url_for('learn_index') }}">Browse checklist</a>
+      {% endif %}
+      <a class="button ghost" href="{{ url_for('profiles') }}">All profiles</a>
+      <a class="button ghost" href="{{ url_for('learning_hub') }}">External resources</a>
+    </div>
+  </section>
+
+  <section class="home-strip elevate">
+    <div>
+      <p class="eyebrow">This week</p>
+      <h3>Practice on real sites, log completion here</h3>
+      <p class="muted-block compact">LeetCode, Striver, GFG, and more — OpenPrep only tracks your checklist and readiness for <em>your</em> profile.</p>
+    </div>
+    <div class="home-strip-actions">
+      <a class="button primary" href="{{ url_for('learn_index') }}">Open checklist</a>
+      {% if not active_profile_id %}
+        <a class="button" href="{{ url_for('join') }}">Create profile</a>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

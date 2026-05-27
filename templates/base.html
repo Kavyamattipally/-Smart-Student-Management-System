@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title or "OpenPrep · Career readiness workspace" }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="{{ url_for('home') }}">
+          <span>OP</span>
+          <strong>OpenPrep</strong>
+        </a>
+        <p class="sidebar-tagline">Your checklist, resume, and coach — one private workspace.</p>
+        <nav>
+          <a href="{{ url_for('home') }}">Home</a>
+          {% if active_profile_id %}
+            <a href="{{ url_for('student_detail', student_id=active_profile_id) }}" class="nav-highlight">My workspace</a>
+          {% endif %}
+          <a href="{{ url_for('profiles') }}">All profiles</a>
+          <a href="{{ url_for('join') }}">Quick join</a>
+          <a href="{{ url_for('learn_index') }}">Track checklist</a>
+          <a href="{{ url_for('learning_hub') }}">External resources</a>
+          <a href="{{ url_for('reports') }}">Insights</a>
+          <a href="{{ url_for('add_student') }}">New profile</a>
+          <a href="{{ url_for('export_csv') }}">Export CSV</a>
+        </nav>
+        {% if active_profile_id %}
+          <div class="sidebar-card">
+            <p class="eyebrow">My workspace</p>
+            <a class="button small primary fluid" href="{{ url_for('student_detail', student_id=active_profile_id) }}">Open saved profile</a>
+            <form method="post" action="{{ url_for('clear_active_profile') }}">
+              <button class="button small ghost fluid" type="submit">Clear bookmark</button>
+            </form>
+          </div>
+        {% endif %}
+      </aside>
+
+      <div class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">OpenPrep</p>
+            <h1>{{ header_title or "Workspace" }}</h1>
+          </div>
+          <div class="topbar-actions">
+            <a class="button ghost" href="{{ url_for('profiles') }}">Directory</a>
+            <a class="button" href="{{ url_for('learning_hub') }}">Resources</a>
+            <a class="button primary glow" href="{{ url_for('join') }}">Join</a>
+          </div>
+        </header>
+
+        <main class="page">
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              <div class="messages">
+                {% for category, message in messages %}
+                  <div class="message {{ category }}">{{ message }}</div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% endwith %}
+
+          {% block content %}{% endblock %}
+        </main>
+      </div>
+    </div>
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </body>
+</html>

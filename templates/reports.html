@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% set header_title = "Insights & reports" %}
+
+{% block content %}
+  <section class="report-hero">
+    <div>
+      <p class="eyebrow">Placement Readiness Reports</p>
+      <h2>Company-track readiness, skill gaps, practice consistency, and mentor queues.</h2>
+    </div>
+    <div class="report-actions">
+      <button class="button" onclick="window.print()">Print Report</button>
+      <a class="button primary" href="{{ url_for('export_csv') }}">Export CSV</a>
+    </div>
+  </section>
+
+  <section class="report-stats">
+    <div class="insight-card">
+      <span>Total Profiles</span>
+      <strong>{{ students|length }}</strong>
+      <small>All active records</small>
+    </div>
+    <div class="insight-card">
+      <span>Readiness Average</span>
+      <strong>{{ summary.class_average }}</strong>
+      <small>Across all subjects</small>
+    </div>
+    <div class="insight-card">
+      <span>Interview Ready</span>
+      <strong>{{ reports.honor_roll|length }}</strong>
+      <small>Average 85 and above</small>
+    </div>
+    <div class="insight-card">
+      <span>Mentor Queue</span>
+      <strong>{{ reports.intervention|length }}</strong>
+      <small>Low score or attendance</small>
+    </div>
+  </section>
+
+  <section class="report-layout">
+    <div class="content-stack">
+      <div class="panel">
+        <div class="section-heading compact">
+          <p class="eyebrow">Readiness Rank List</p>
+          <h2>Top Placement-Ready Candidates</h2>
+        </div>
+        <div class="rank-list">
+          {% for student in reports.ranked[:8] %}
+            <a href="{{ url_for('student_detail', student_id=student.id) }}" class="rank-row">
+              <span class="rank-number">{{ loop.index }}</span>
+              <div>
+                <strong>{{ student.name }}</strong>
+                <small>{{ student.roll_no }} &middot; {{ student.course or "Branch not set" }}</small>
+              </div>
+              <span class="grade">{{ student.company_track }}</span>
+              <strong>{{ student.readiness_score }}</strong>
+            </a>
+          {% else %}
+            <p class="muted-block">No records available.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-heading compact">
+          <p class="eyebrow">Branch Summary</p>
+          <h2>Preparation Health</h2>
+        </div>
+        <div class="course-grid">
+          {% for course in reports.course_summary %}
+            <article class="course-card">
+              <h3>{{ course.name }}</h3>
+              <div class="course-metrics">
+                <span>Students <strong>{{ course.count }}</strong></span>
+                <span>Average <strong>{{ course.average }}</strong></span>
+                <span>Attendance <strong>{{ course.attendance }}%</strong></span>
+              </div>
+              <div class="meter"><i style="width: {{ course.average }}%"></i></div>
+            </article>
+          {% else %}
+            <p class="muted-block">No course data available.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <aside class="analytics-panel">
+      <div class="panel">
+        <div class="section-heading compact">
+          <p class="eyebrow">Skill Strength</p>
+          <h2>Preparation Averages</h2>
+        </div>
+        <div class="grade-bars">
+          {% for subject, average in reports.subject_averages.items() %}
+            <div class="bar-row wide">
+              <span>{{ subject_labels.get(subject, subject).title() }}</span>
+              <div class="meter"><i style="width: {{ average }}%"></i></div>
+              <strong>{{ average }}</strong>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-heading compact">
+          <p class="eyebrow">Mentor Queue</p>
+          <h2>Candidates To Support</h2>
+        </div>
+        <div class="watch-list">
+          {% for student in reports.intervention[:8] %}
+            <a href="{{ url_for('student_detail', student_id=student.id) }}">
+              <span>{{ student.name }}</span>
+              <strong>{{ student.readiness_score }} / {{ student.mock_interviews }} mocks</strong>
+            </a>
+          {% else %}
+            <p class="muted-block">No intervention alerts right now.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-heading compact">
+          <p class="eyebrow">Interview Ready</p>
+          <h2>Strong Candidates</h2>
+        </div>
+        <div class="watch-list">
+          {% for student in reports.honor_roll[:8] %}
+            <a href="{{ url_for('student_detail', student_id=student.id) }}">
+              <span>{{ student.name }}</span>
+              <strong>{{ student.readiness_score }}</strong>
+            </a>
+          {% else %}
+            <p class="muted-block">No students above 85 average yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </aside>
+  </section>
+{% endblock %}

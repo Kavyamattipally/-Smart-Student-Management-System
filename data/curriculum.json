@@ -1,0 +1,202 @@
+{
+  "external_hubs": [
+    {
+      "name": "LeetCode",
+      "description": "Problems, contests, and company-tagged lists — primary DSA practice surface.",
+      "url": "https://leetcode.com/",
+      "provider": "LeetCode"
+    },
+    {
+      "name": "Striver's A2Z DSA",
+      "description": "Structured sheet and video roadmap on takeUforward (arrays → graphs → DP).",
+      "url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
+      "provider": "takeUforward"
+    },
+    {
+      "name": "NeetCode",
+      "description": "Curated patterns and practice paths aligned with interview frequency.",
+      "url": "https://neetcode.io/",
+      "provider": "NeetCode"
+    },
+    {
+      "name": "GeeksforGeeks",
+      "description": "CS fundamentals, quizzes, and GATE-style notes for aptitude + theory.",
+      "url": "https://www.geeksforgeeks.org/",
+      "provider": "GeeksforGeeks"
+    },
+    {
+      "name": "InterviewBit",
+      "description": "Guided tracks and timed tests for product/service pipelines.",
+      "url": "https://www.interviewbit.com/",
+      "provider": "InterviewBit"
+    },
+    {
+      "name": "Codeforces",
+      "description": "Contests and rating for speed under pressure (competitive track).",
+      "url": "https://codeforces.com/",
+      "provider": "Codeforces"
+    }
+  ],
+  "weekly_modules": [
+    {
+      "slug": "week-1-dsa-foundations",
+      "week": "Week 1",
+      "title": "DSA Foundations",
+      "goal": "Build confidence in arrays, strings, hashing, two pointers, and basic complexity — practice on real judges, track completion here.",
+      "tasks": [
+        {
+          "title": "Striver A2Z sheet — start arrays & binary search",
+          "url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
+          "provider": "takeUforward / Striver",
+          "link_label": "Open A2Z sheet"
+        },
+        {
+          "title": "LeetCode — Top Interview 150 study plan",
+          "url": "https://leetcode.com/studyplan/top-interview-150/",
+          "provider": "LeetCode",
+          "link_label": "Open study plan"
+        },
+        {
+          "title": "LeetCode — Explore: Fun with Arrays",
+          "url": "https://leetcode.com/explore/learn/card/fun-with-arrays/",
+          "provider": "LeetCode",
+          "link_label": "Open array module"
+        }
+      ]
+    },
+    {
+      "slug": "week-2-core-cs-aptitude",
+      "week": "Week 2",
+      "title": "Core CS + Aptitude",
+      "goal": "Theory + quantitative speed for service and screening rounds — use external banks, log progress on the checklist.",
+      "tasks": [
+        {
+          "title": "GeeksforGeeks — DBMS fundamentals",
+          "url": "https://www.geeksforgeeks.org/dbms/",
+          "provider": "GeeksforGeeks",
+          "link_label": "Open DBMS"
+        },
+        {
+          "title": "GeeksforGeeks — Operating systems",
+          "url": "https://www.geeksforgeeks.org/operating-systems/",
+          "provider": "GeeksforGeeks",
+          "link_label": "Open OS"
+        },
+        {
+          "title": "Aptitude — mixed practice sets",
+          "url": "https://www.indiabix.com/aptitude/questions-and-answers/",
+          "provider": "IndiaBIX",
+          "link_label": "Practice aptitude"
+        }
+      ]
+    },
+    {
+      "slug": "week-3-projects-resume",
+      "week": "Week 3",
+      "title": "Projects + Resume",
+      "goal": "Ship evidence on GitHub and polish narrative with trusted external guides.",
+      "tasks": [
+        {
+          "title": "GitHub — profile & pinned repos",
+          "url": "https://github.com/",
+          "provider": "GitHub",
+          "link_label": "Open GitHub"
+        },
+        {
+          "title": "Resume & impact statements",
+          "url": "https://www.indeed.com/career-advice/resumes-cover-letters/star-method-resume",
+          "provider": "Indeed",
+          "link_label": "Resume guide"
+        },
+        {
+          "title": "STAR method for behavioral answers",
+          "url": "https://www.indeed.com/career-advice/interviewing/how-to-use-the-star-interview-response-technique",
+          "provider": "Indeed",
+          "link_label": "STAR guide"
+        }
+      ]
+    },
+    {
+      "slug": "week-4-mock-interviews",
+      "week": "Week 4",
+      "title": "Mock Interviews",
+      "goal": "Pressure-test communication and problem solving on live platforms.",
+      "tasks": [
+        {
+          "title": "Pramp — free peer mocks",
+          "url": "https://www.pramp.com/",
+          "provider": "Pramp",
+          "link_label": "Book a mock"
+        },
+        {
+          "title": "LeetCode contests",
+          "url": "https://leetcode.com/contest/",
+          "provider": "LeetCode",
+          "link_label": "Contests"
+        },
+        {
+          "title": "InterviewBit — programming & prep track",
+          "url": "https://www.interviewbit.com/courses/programming/",
+          "provider": "InterviewBit",
+          "link_label": "Programming track"
+        }
+      ]
+    }
+  ],
+  "roadmap": [
+    {
+      "area": "DSA",
+      "topics": ["Arrays", "Strings", "Hashing", "Recursion", "Linked List", "Stack", "Queue", "Trees", "Graphs", "Dynamic Programming"]
+    },
+    {
+      "area": "Technical CS",
+      "topics": ["DBMS", "Operating Systems", "Computer Networks", "OOP", "SQL", "System Design Basics", "Git"]
+    },
+    {
+      "area": "Development",
+      "topics": ["HTML/CSS", "JavaScript", "Python/Java", "Flask/Django", "REST APIs", "Authentication", "Deployment"]
+    }
+  ],
+  "non_technical": [
+    {
+      "label": "Resume building",
+      "url": "https://www.indeed.com/career-advice/resumes-cover-letters/star-method-resume",
+      "provider": "Indeed"
+    },
+    {
+      "label": "LinkedIn and GitHub profile cleanup",
+      "url": "https://www.linkedin.com/help/linkedin/answer/a541961",
+      "provider": "LinkedIn"
+    },
+    {
+      "label": "HR questions",
+      "url": "https://www.indeed.com/career-advice/interviewing/top-interview-questions-and-answers",
+      "provider": "Indeed"
+    },
+    {
+      "label": "Group discussion",
+      "url": "https://www.indeed.com/career-advice/interviewing/group-interview-questions",
+      "provider": "Indeed"
+    },
+    {
+      "label": "Email etiquette",
+      "url": "https://www.indeed.com/career-advice/career-development/email-etiquette",
+      "provider": "Indeed"
+    },
+    {
+      "label": "Communication practice",
+      "url": "https://www.toastmasters.org/",
+      "provider": "Toastmasters"
+    },
+    {
+      "label": "Project explanation",
+      "url": "https://www.indeed.com/career-advice/interviewing/job-interview-tips-how-to-make-a-great-impression",
+      "provider": "Indeed"
+    },
+    {
+      "label": "Behavioral interview stories",
+      "url": "https://www.indeed.com/career-advice/interviewing/how-to-use-the-star-interview-response-technique",
+      "provider": "Indeed"
+    }
+  ]
+}

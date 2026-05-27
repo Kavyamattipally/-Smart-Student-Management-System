@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% set header_title = "External resources" %}
+
+{% block content %}
+  <section class="report-hero elevate">
+    <div>
+      <p class="eyebrow">External-first practice</p>
+      <h2>Train on LeetCode, Striver / takeUforward, GFG, and more — OpenPrep only tracks your checklist and readiness.</h2>
+      <p class="muted-block">Every task links out to the real platform. Use your profile checklist to mark items after you practice.</p>
+    </div>
+    <div class="hero-actions" style="justify-content: flex-end;">
+      <a class="button primary" href="{{ url_for('learn_index') }}">Open checklist</a>
+      <a class="button" href="{{ url_for('join') }}">Quick join</a>
+    </div>
+  </section>
+
+  {% if learning.external_hubs %}
+    <section class="panel elevate external-hubs-section">
+      <div class="section-heading compact">
+        <p class="eyebrow">Go direct</p>
+        <h2>Core external platforms</h2>
+      </div>
+      <p class="muted-block compact">These open in a new tab — no content is duplicated inside OpenPrep.</p>
+      <div class="external-hub-grid">
+        {% for hub in learning.external_hubs %}
+          <a class="external-hub-card" href="{{ hub.url }}" target="_blank" rel="noopener noreferrer">
+            <strong>{{ hub.name }}</strong>
+            <span class="hub-provider">{{ hub.provider or "External" }}</span>
+            <p>{{ hub.description }}</p>
+            <span class="hub-cta">Open site ↗</span>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="learning-page-grid">
+    <div class="panel">
+      <div class="side-heading">
+        <p class="eyebrow">Weekly plan</p>
+        <h2>Modules → external tasks → checklist</h2>
+      </div>
+      <div class="module-list">
+        {% for module in learning.weekly_modules %}
+          <article>
+            <span>{{ module.week }}</span>
+            <h3><a href="{{ url_for('learn_module', module_slug=module.slug) }}">{{ module.title }}</a></h3>
+            <p>{{ module.goal }}</p>
+            <ul class="module-external-tasks">
+              {% for task in module.tasks %}
+                <li>
+                  {% if task.external_url %}
+                    <a class="module-task-external" href="{{ task.external_url }}" target="_blank" rel="noopener noreferrer">
+                      {{ task.external_label or ('Open — ' ~ (task.provider or 'resource')) }} ↗
+                    </a>
+                  {% endif %}
+                  <a class="module-task-checklist" href="{{ url_for('learn_resource', slug=task.checklist_slug) }}">{{ task.title }} · checklist</a>
+                </li>
+              {% endfor %}
+            </ul>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+
+    <aside class="prep-side">
+      <div class="panel">
+        <div class="side-heading">
+          <p class="eyebrow">Company tracks</p>
+          <h2>What to prepare</h2>
+        </div>
+        <div class="company-track-cards">
+          {% for track in learning.company_tracks %}
+            <article>
+              <strong>{{ track.name }}</strong>
+              <p>{{ track.focus }}</p>
+              <small>{{ track.priority|join(" · ") }}</small>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    </aside>
+  </section>
+{% endblock %}

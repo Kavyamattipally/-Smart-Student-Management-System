@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% set header_title = "Track checklist" %}
+
+{% block content %}
+  <section class="report-hero elevate">
+    <div>
+      <p class="eyebrow">Checklist + external practice</p>
+      <h2>Every item opens LeetCode, Striver / takeUforward, GFG, or other real sites — this app only stores your progress.</h2>
+      <p class="muted-block">Pin a profile from the command center, or pick one when you mark complete.</p>
+    </div>
+    <div class="hero-actions" style="flex-wrap: wrap; gap: 10px;">
+      <a class="button primary" href="{{ url_for('learning_hub') }}">Platform links</a>
+      <a class="button" href="{{ url_for('profiles') }}">Directory</a>
+    </div>
+  </section>
+
+  <div class="learn-layout">
+    <section class="panel elevate">
+      <div class="section-heading compact">
+        <p class="eyebrow">Weekly path</p>
+        <h2>Modules</h2>
+      </div>
+      <div class="learn-module-list">
+        {% for mod in modules %}
+          <a class="learn-module-row" href="{{ url_for('learn_module', module_slug=mod.slug) }}">
+            <span class="learn-mod-week">{{ mod.week }}</span>
+            <div>
+              <strong>{{ mod.title }}</strong>
+              <p class="muted-block compact">{{ mod.goal }}</p>
+            </div>
+            <span class="learn-chevron">→</span>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="panel elevate">
+      <div class="section-heading compact">
+        <p class="eyebrow">Interview signals</p>
+        <h2>External guides + checklist</h2>
+      </div>
+      <div class="learn-signal-list learn-signal-list--split">
+        {% for sig in learning.signal_links %}
+          <div class="learn-signal-block">
+            {% if sig.external_url %}
+              <a class="learn-signal-row learn-signal-external" href="{{ sig.external_url }}" target="_blank" rel="noopener noreferrer">
+                {{ sig.label }} — guide ↗
+              </a>
+              <a class="learn-signal-row learn-signal-track" href="{{ url_for('learn_resource', slug=sig.slug) }}">Mark on checklist</a>
+            {% else %}
+              <a class="learn-signal-row" href="{{ url_for('learn_resource', slug=sig.slug) }}">{{ sig.label }}</a>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+{% endblock %}

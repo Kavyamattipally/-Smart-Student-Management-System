@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+{% set header_title = "All profiles" %}
+
+{% block content %}
+  <section class="prep-hero">
+    <div>
+      <p class="eyebrow">Optional directory</p>
+      <h2>Search and manage profiles when you need a cohort view.</h2>
+      <p class="hero-copy">Your own checklist and scores stay on each person’s page. This screen is for mentors, labs, or admins who want filters and exports.</p>
+      <div class="hero-actions">
+        <a class="button primary glow" href="{{ url_for('join') }}">Start in 10 seconds</a>
+        <a class="button ghost" href="{{ url_for('learn_index') }}">Track checklist</a>
+        <a class="button ghost" href="{{ url_for('learning_hub') }}">External resources</a>
+      </div>
+    </div>
+    <div class="hero-readiness">
+      <span>Workspace average</span>
+      <strong>{{ summary.class_average }}</strong>
+      <small>{{ total_students }} profile{% if total_students != 1 %}s{% endif %} in this install</small>
+    </div>
+  </section>
+
+  <section class="prep-metrics">
+    <div class="metric-card elevate">
+      <span>Interview-ready</span>
+      <strong>{{ summary.lab_ready|length }}</strong>
+      <small>75+ readiness score</small>
+    </div>
+    <div class="metric-card elevate">
+      <span>Need a nudge</span>
+      <strong>{{ summary.project_risk|length }}</strong>
+      <small>low readiness or mock practice</small>
+    </div>
+    <div class="metric-card elevate">
+      <span>Top momentum</span>
+      <strong>{{ summary.topper.name if summary.topper else "N/A" }}</strong>
+      <small>{{ summary.topper.readiness_score if summary.topper else 0 }} readiness</small>
+    </div>
+    <div class="metric-card elevate">
+      <span>Focus skill</span>
+      <strong>{{ subject_labels.get(summary.focus_areas[0][0], "N/A") if summary.focus_areas else "N/A" }}</strong>
+      <small>{{ summary.focus_areas[0][1] if summary.focus_areas else 0 }} cohort avg</small>
+    </div>
+  </section>
+
+  <section class="learning-board">
+    <div class="learning-main-card elevate">
+      <p class="eyebrow">External platforms</p>
+      <h2>Four-week map — practice on LeetCode, Striver, GFG, then log checklist</h2>
+      <div class="module-strip">
+        {% for module in learning.weekly_modules %}
+          <a class="module-card-link" href="{{ url_for('learn_module', module_slug=module.slug) }}">
+            <article>
+              <span>{{ module.week }}</span>
+              <h3>{{ module.title }}</h3>
+              <p>{{ module.goal }}</p>
+            </article>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="learning-side-card elevate">
+      <p class="eyebrow">Company modes</p>
+      <h2>Pick the lane that matches you</h2>
+      <div class="mini-track-list">
+        {% for track in learning.company_tracks[:4] %}
+          <span>{{ track.name }}</span>
+        {% endfor %}
+      </div>
+      <a class="button" href="{{ url_for('learn_index') }}">Open checklist</a>
+      <a class="button primary" href="{{ url_for('learning_hub') }}">External resources</a>
+    </div>
+  </section>
+
+  <section class="dashboard-workspace">
+    <section class="toolbar clean">
+      <form class="search-form advanced" method="get">
+        <input type="search" name="q" value="{{ query }}" placeholder="Search name, track, email, role, or profile ref">
+        <select name="course">
+          <option value="">All programs</option>
+          {% for course in summary.courses %}
+            <option value="{{ course }}" {% if course_filter == course %}selected{% endif %}>{{ course }}</option>
+          {% endfor %}
+        </select>
+        <select name="status">
+          <option value="">All tracks</option>
+          {% for status in ["Product-Based", "Service-Based", "Competitive Coding", "Non-Technical Roles"] %}
+            <option value="{{ status }}" {% if status_filter == status %}selected{% endif %}>{{ status }}</option>
+          {% endfor %}
+        </select>
+        <select name="sort">
+          <option value="average" {% if sort_by == "average" %}selected{% endif %}>Sort by readiness</option>
+          <option value="name" {% if sort_by == "name" %}selected{% endif %}>Sort by name</option>
+          <option value="attendance" {% if sort_by == "attendance" %}selected{% endif %}>Sort by consistency</option>
+          <option value="course" {% if sort_by == "course" %}selected{% endif %}>Sort by program</option>
+        </select>
+        <button class="button" type="submit">Apply</button>
+        <a class="button ghost" href="{{ url_for('profiles') }}">Reset</a>
+      </form>
+    </section>
+
+    <section class="candidate-list">
+      {% if students %}
+        {% for student in students %}
+          <article class="candidate-card elevate">
+            <div class="candidate-id">
+              <div class="avatar">{{ student.name[:1] }}</div>
+              <div>
+                <h3>{{ student.name }}</h3>
+                <div class="candidate-ref-line">
+                  <span class="op-id-pill" title="OpenPrep profile ID">{{ student.id }}</span>
+                  <span class="candidate-ref-detail">
+                    {% if student.roll_no %}{{ student.roll_no }} · {% endif %}{{ student.course or "Program not set" }}
+                  </span>
+                </div>
+                <div class="tags">
+                  <span>{{ student.company_track }}</span>
+                  <span>{{ student.target_role or "Role TBD" }}</span>
+                  <span>{{ student.performance }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="readiness-block">
+              <strong>{{ student.readiness_score }}</strong>
+              <span>Readiness</span>
+            </div>
+            <div class="practice-block">
+              <span>Practice</span>
+              <strong>{{ student.problems_solved }} problems</strong>
+              <small>{{ student.mock_interviews }} mock interviews</small>
+            </div>
+            <div class="actions">
+              <a class="button small" href="{{ url_for('student_detail', student_id=student.id) }}">View</a>
+              <a class="button small" href="{{ url_for('ai_coach', student_id=student.id) }}">AI</a>
+              <a class="button small" href="{{ url_for('edit_student', student_id=student.id) }}">Edit</a>
+              <form method="post" action="{{ url_for('set_active_profile', student_id=student.id) }}">
+                <button class="button small ghost" type="submit">Pin</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      {% else %}
+        <div class="empty elevate empty--workspace">
+          <h2>No profiles yet</h2>
+          <p>Launch a personal workspace or load demo data to explore the boards.</p>
+          <div class="empty-actions">
+            <a class="button primary glow" href="{{ url_for('join') }}">Quick join</a>
+            <a class="button" href="{{ url_for('add_student') }}">Full form</a>
+          </div>
+        </div>
+      {% endif %}
+    </section>
+  </section>
+
+  <section class="dashboard-resources" aria-labelledby="resources-heading">
+    <header class="resources-section-intro">
+      <p class="eyebrow">Reference</p>
+      <h2 id="resources-heading">Guides &amp; cohort snapshot</h2>
+      <p class="resources-section-lede">Skill pillars, hiring lanes, and live stats — same data as before, laid out for balance with your profile list above.</p>
+    </header>
+
+    <div class="resources-grid">
+      <div class="sidebar-panel panel elevate resource-panel resource-panel--roadmap">
+        <header class="sidebar-panel-head">
+          <p class="eyebrow">Skill roadmap</p>
+          <h2 class="sidebar-panel-title">Core preparation areas</h2>
+          <p class="sidebar-panel-lede">Pillars from your curriculum — expand each area as you level up.</p>
+        </header>
+        <div class="roadmap-stack roadmap-stack--horizontal">
+          {% for item in learning.roadmap %}
+            <div class="roadmap-card">
+              <div class="roadmap-card-head">
+                <span class="roadmap-index" aria-hidden="true">{{ loop.index }}</span>
+                <strong class="roadmap-area">{{ item.area }}</strong>
+              </div>
+              <div class="topic-chip-row">
+                {% for topic in item.topics %}
+                  <span class="topic-chip">{{ topic }}</span>
+                {% endfor %}
+              </div>
+            </div>
+          {% else %}
+            <p class="sidebar-empty-hint">Add topics to <code>data/curriculum.json</code> to populate this section.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="sidebar-panel panel elevate resource-panel resource-panel--strategies">
+        <header class="sidebar-panel-head">
+          <p class="eyebrow">Company tracks</p>
+          <h2 class="sidebar-panel-title">Strategy cards</h2>
+          <p class="sidebar-panel-lede">How to bias your week for each hiring lane.</p>
+        </header>
+        <div class="strategy-stack strategy-stack--grid">
+          {% for track in learning.company_tracks %}
+            <article class="strategy-card strategy-card--{{ track.name|lower|replace(' ', '-')|replace('/', '-') }}">
+              <strong class="strategy-name">{{ track.name }}</strong>
+              <p class="strategy-focus">{{ track.focus }}</p>
+              {% if track.priority %}
+                <div class="strategy-priority">
+                  {% for p in track.priority %}
+                    <span>{{ p }}</span>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="sidebar-panel panel elevate resource-panel">
+        <header class="sidebar-panel-head">
+          <p class="eyebrow">Non-technical polish</p>
+          <h2 class="sidebar-panel-title">Interview signals</h2>
+          <p class="sidebar-panel-lede">Links open Indeed, LinkedIn, Toastmasters, and more — checklist lives in OpenPrep.</p>
+        </header>
+        <div class="signal-chip-grid signal-chip-grid--compact">
+          {% for sig in learning.signal_links %}
+            <div class="signal-chip-wrap">
+              {% if sig.external_url %}
+                <a class="signal-chip signal-chip-external" href="{{ sig.external_url }}" target="_blank" rel="noopener noreferrer">{{ sig.label }} ↗</a>
+                <a class="signal-chip signal-chip-track" href="{{ url_for('learn_resource', slug=sig.slug) }}">Checklist</a>
+              {% else %}
+                <a class="signal-chip signal-chip-link" href="{{ url_for('learn_resource', slug=sig.slug) }}">{{ sig.label }}</a>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="sidebar-panel panel elevate resource-panel">
+        <header class="sidebar-panel-head">
+          <p class="eyebrow">Track mix</p>
+          <h2 class="sidebar-panel-title">Who is preparing for what</h2>
+          <p class="sidebar-panel-lede">
+            {% if track_total %}
+              Distribution across <strong>{{ track_total }}</strong> profile{% if track_total != 1 %}s{% endif %} in this workspace.
+            {% else %}
+              No profiles yet — distribution appears after your first signup.
+            {% endif %}
+          </p>
+        </header>
+        <div class="track-mix">
+          {% for track, count in summary.track_counts.items() %}
+            {% set pct = (count / track_total * 100) if track_total else 0 %}
+            <div class="track-mix-row">
+              <div class="track-mix-top">
+                <span class="track-mix-name">{{ track }}</span>
+                <span class="track-mix-count">{{ count }}</span>
+              </div>
+              <div class="track-mix-bar-track" role="presentation">
+                <div class="track-mix-bar-fill" style="width: {{ '%.1f'|format(pct) }}%;"></div>
+              </div>
+              <span class="track-mix-pct">{% if track_total %}{{ pct|round|int }}% of cohort{% else %}—{% endif %}</span>
+            </div>
+          {% endfor %}
+        </div>
+        {% if track_total == 0 %}
+          <a class="button primary fluid sidebar-cta" href="{{ url_for('join') }}">Create the first profile</a>
+        {% endif %}
+      </div>
+
+      <div class="sidebar-panel panel elevate resource-panel">
+        <header class="sidebar-panel-head">
+          <p class="eyebrow">Mentor queue</p>
+          <h2 class="sidebar-panel-title">Needs a quick review</h2>
+          <p class="sidebar-panel-lede">Profiles below readiness or light on mock interviews.</p>
+        </header>
+        <div class="mentor-list">
+          {% for student in summary.project_risk[:5] %}
+            <a class="mentor-row" href="{{ url_for('student_detail', student_id=student.id) }}">
+              <span class="mentor-name">{{ student.name }}</span>
+              <span class="mentor-meta"><span class="op-id-pill">{{ student.id }}</span> · {{ student.company_track }}</span>
+              <span class="mentor-score">{{ student.readiness_score }}</span>
+            </a>
+          {% else %}
+            <div class="sidebar-empty-state">
+              <p>No urgent review items right now.</p>
+              <span class="sidebar-empty-sub">When someone drops under readiness or skips mocks, they will surface here.</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="sidebar-panel panel elevate resource-panel sidebar-panel--export">
+        <header class="sidebar-panel-head">
+          <p class="eyebrow">Data portability</p>
+          <h2 class="sidebar-panel-title">Export readiness sheet</h2>
+          <p class="sidebar-panel-lede">CSV includes skills, readiness, and practice stats.</p>
+        </header>
+        <a class="button primary fluid" href="{{ url_for('export_csv') }}">Download CSV</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}

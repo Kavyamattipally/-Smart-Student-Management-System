@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% set header_title = "AI coach · " ~ student.name %}
+
+{% block content %}
+  <section class="profile-hero elevate">
+    <div class="avatar large">{{ student.name[:1] }}</div>
+    <div>
+      <p class="eyebrow">AI + rules coach</p>
+      <h2>Action plan for {{ student.name }}</h2>
+      <p>{{ display_profile_ref(student) }} · {{ student.company_track }} · readiness {{ student.readiness_score }}</p>
+    </div>
+    <div class="profile-actions">
+      <a class="button primary" href="{{ url_for('resume_builder', student_id=student.id) }}">Resume studio</a>
+      <a class="button" href="{{ url_for('student_detail', student_id=student.id) }}">Profile</a>
+    </div>
+  </section>
+
+  <div class="coach-grid">
+    <section class="panel elevate">
+      <div class="section-heading compact">
+        <p class="eyebrow">Instant playbook</p>
+        <h2>Rule-based suggestions</h2>
+      </div>
+      <ul class="coach-list">
+        {% for tip in rule_tips %}
+          <li>{{ tip }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="panel elevate ai-panel">
+      <div class="section-heading compact">
+        <p class="eyebrow">Model-assisted</p>
+        <h2>AI narrative</h2>
+      </div>
+
+      {% if llm_configured %}
+        <form method="get" class="coach-toolbar coach-toolbar--minimal" action="{{ url_for('ai_coach', student_id=student.id) }}">
+          <fieldset class="coach-focus-fieldset">
+            <legend class="coach-focus-legend">Plan type</legend>
+            <div class="coach-focus-radios" role="radiogroup" aria-label="Coach plan type">
+              <label class="coach-focus-pill">
+                <input type="radio" name="focus" value="job" {% if coach_focus == 'job' %}checked{% endif %}>
+                <span>Job</span>
+              </label>
+              <label class="coach-focus-pill">
+                <input type="radio" name="focus" value="internship" {% if coach_focus == 'internship' %}checked{% endif %}>
+                <span>Internship</span>
+              </label>
+              <label class="coach-focus-pill">
+                <input type="radio" name="focus" value="freelance" {% if coach_focus == 'freelance' %}checked{% endif %}>
+                <span>Freelance</span>
+              </label>
+              <label class="coach-focus-pill">
+                <input type="radio" name="focus" value="general" {% if coach_focus == 'general' %}checked{% endif %}>
+                <span>General</span>
+              </label>
+            </div>
+          </fieldset>
+          <input type="hidden" name="refresh" value="1">
+          <button class="button primary glow" type="submit">Generate plan</button>
+        </form>
+        {% if coach_from_disk and ai_paragraph %}
+          <p class="coach-meta muted-block compact">Saved plan{% if ai_coach_saved_at %} · {{ ai_coach_saved_at }}{% endif %} — generate again only when you want a fresh run.</p>
+        {% endif %}
+        {% if ai_coach_saved_at and ai_paragraph and not coach_from_disk %}
+          <p class="coach-meta muted-block compact">Saved to profile · {{ ai_coach_saved_at }}</p>
+        {% endif %}
+        <form method="post" action="{{ url_for('clear_ai_coach', student_id=student.id) }}" class="coach-clear-form" onsubmit="return confirm('Remove the saved AI plan from this profile?');">
+          <button class="button small ghost" type="submit" {% if not student.ai_coach_snapshot %}disabled{% endif %}>Clear saved plan</button>
+        </form>
+      {% endif %}
+
+      {% if ai_paragraph %}
+        <pre class="ai-output">{{ ai_paragraph }}</pre>
+        <div class="form-actions wrap">
+          <button class="button" type="button" data-copy-target=".ai-output" data-copy-label="Copy plan" data-copy-done="Copied">Copy plan</button>
+        </div>
+      {% elif llm_configured %}
+        {% if ai_llm_error %}
+          <pre class="llm-error-detail">{{ ai_llm_error }}</pre>
+          <p class="muted-block compact">Adjust your key or model, then use <strong>Generate plan</strong> again.</p>
+        {% else %}
+          <p class="muted-block">Use <strong>Generate plan</strong> above (first run may take a few seconds).</p>
+        {% endif %}
+      {% else %}
+        <p class="muted-block">
+          Connect <strong>Groq</strong>: set <code>GROQ_API_KEY</code> in <code>.env</code> (keys at <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>), restart the app, then return here.
+        </p>
+        {% if student.ai_coach_snapshot %}
+          <p class="muted-block compact">You have a saved plan from before, but the API is not configured now.</p>
+          <pre class="ai-output">{{ student.ai_coach_snapshot }}</pre>
+        {% endif %}
+        <p class="muted-block compact">Until then, the structured tips on the left already adapt to your track and skill mix.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <section class="panel elevate coach-modules-foot">
+    <div class="coach-modules-foot-inner">
+      <p class="eyebrow">Curriculum</p>
+      <a class="button" href="{{ url_for('learn_index') }}">Weekly checklist</a>
+      <a class="button ghost" href="{{ url_for('learning_hub') }}">External practice hub</a>
+    </div>
+  </section>
+{% endblock %}

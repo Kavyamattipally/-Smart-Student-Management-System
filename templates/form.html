@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% set header_title = title %}
+
+{% block content %}
+  <section class="form-panel wide elevate">
+    <div class="section-heading">
+      <p class="eyebrow">Profile</p>
+      <h2>{{ title }}</h2>
+      <p class="form-lede">Only the essentials here. OpenPrep assigns a private ID like <span class="op-id-pill">OP482910</span> (letters <strong>OP</strong> plus six digits). Your <a href="{{ url_for('learn_index') }}">checklist progress</a> on each resource URL updates <em>your</em> dashboard only.</p>
+      {% if quick_join_alt|default(false) %}
+        <p class="form-lede-muted muted-block compact">Prefer the shortest path? Use <a href="{{ url_for('join') }}">Quick join</a> — same workspace outcome; this form adds roll number, target role, and notes.</p>
+      {% endif %}
+    </div>
+
+    <form method="post" class="student-form">
+      <div class="form-section">
+        <h3>About you</h3>
+        <div class="grid two">
+          <label>
+            Full name
+            <input name="name" required autocomplete="name" value="{{ student.name if student else '' }}">
+          </label>
+          <label>
+            Email
+            <input type="email" name="email" autocomplete="email" value="{{ student.email if student else '' }}">
+          </label>
+          <label>
+            External ID / roll (optional)
+            <input name="roll_no" placeholder="College or company ID — separate from your OpenPrep OP number" value="{{ student.roll_no if student else '' }}">
+          </label>
+          <label>
+            Mobile number
+            <input name="phone" type="tel" autocomplete="tel" value="{{ student.phone if student else '' }}">
+          </label>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>Target</h3>
+        <div class="grid two">
+          <label>
+            Track
+            <select name="company_track">
+              {% for track in ["Product-Based", "Service-Based", "Competitive Coding", "Non-Technical Roles"] %}
+                <option value="{{ track }}" {% if student and student.company_track == track %}selected{% endif %}>{{ track }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>
+            Target role or goal
+            <input name="target_role" placeholder="SDE, Analyst, PM, Designer, Consultant…" value="{{ student.target_role if student else '' }}">
+          </label>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>Interests &amp; context</h3>
+        <label>
+          Interests, stack, domains (free text)
+          <textarea name="interests" rows="3" placeholder="e.g., backend, system design, fintech, public speaking">{{ student.interests if student else '' }}</textarea>
+        </label>
+        <label>
+          Anything else we should know
+          <textarea name="notes" rows="3" placeholder="Optional context for mentors or future you">{{ student.notes if student else '' }}</textarea>
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button class="button primary glow" type="submit">{{ submit_label|default("Save profile") }}</button>
+        <a class="button ghost" href="{{ url_for('home') }}">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

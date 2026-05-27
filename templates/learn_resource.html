@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% set header_title = item.title %}
+
+{% block content %}
+  <nav class="breadcrumb-bar">
+    <a href="{{ url_for('learn_index') }}">Checklist</a>
+    {% if module %}
+      <span>/</span>
+      <a href="{{ url_for('learn_module', module_slug=module.slug) }}">{{ module.title }}</a>
+    {% elif item.kind == 'signal' %}
+      <span>/</span>
+      <span>Interview signals</span>
+    {% endif %}
+    <span>/</span>
+    <span>{{ item.title }}</span>
+  </nav>
+
+  <section class="resource-page panel elevate">
+    <p class="eyebrow">{% if item.kind == 'task' %}Week task{% else %}Signal{% endif %}</p>
+    <h2>{{ item.title }}</h2>
+    {% if pinned_profile %}
+      {% set pinned_done = checklist_done_by_id.get(pinned_profile.id, false) %}
+      <p class="resource-pinned-status {% if pinned_done %}resource-pinned-status--done{% else %}resource-pinned-status--todo{% endif %}">
+        Pinned workspace: <strong>{{ pinned_profile.name }}</strong>
+        — {% if pinned_done %}already marked done for this item{% else %}not checked off yet for this item{% endif %}.
+      </p>
+    {% endif %}
+    {% if item.kind == 'task' and module %}
+      <p class="muted-block">Linked practice for <strong>{{ module.week }} · {{ module.title }}</strong>. Complete the work on the external site, then toggle below to sync your dashboard.</p>
+    {% else %}
+      <p class="muted-block">Use the external guide, then mark done here so readiness stays accurate.</p>
+    {% endif %}
+
+    {% if item.external_url %}
+      <div class="resource-external-hero">
+        <a class="button primary glow large-external-btn" href="{{ item.external_url }}" target="_blank" rel="noopener noreferrer">
+          {% if item.external_label %}
+            {{ item.external_label }} ↗
+          {% elif item.provider %}
+            Open on {{ item.provider }} ↗
+          {% else %}
+            Open external resource ↗
+          {% endif %}
+        </a>
+        {% if item.provider %}
+          <p class="muted-block compact">Hosted by <strong>{{ item.provider }}</strong> — opens in a new tab.</p>
+        {% endif %}
+      </div>
+    {% else %}
+      <p class="muted-block compact">No direct URL configured for this item — use your usual materials, then update the checklist.</p>
+    {% endif %}
+
+    <div class="resource-toggle-card">
+      <h3>Checklist (this app)</h3>
+      <p class="muted-block compact">Choose your profile and save. This only updates your OpenPrep record.</p>
+      <form
+        method="post"
+        class="resource-toggle-form"
+        action="{{ url_for('toggle_checklist_item', slug=item.slug) }}"
+        data-checklist-profile-map="{{ checklist_done_by_id | tojson }}"
+      >
+        <label>
+          Profile
+          <select name="student_id" required id="profile-select">
+            {% for p in profiles %}
+              <option value="{{ p.id }}" {% if active_profile_id == p.id %}selected{% endif %}>{{ p.name }} ({{ display_profile_ref(p) }})</option>
+            {% else %}
+              <option value="">No profiles yet</option>
+            {% endfor %}
+          </select>
+        </label>
+        <p class="muted-block compact resource-select-hint" data-checklist-dynamic-hint aria-live="polite"></p>
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <button class="button primary" type="submit" {% if not profiles %}disabled{% endif %}>Toggle done / not done</button>
+      </form>
+    </div>
+  </section>
+{% endblock %}

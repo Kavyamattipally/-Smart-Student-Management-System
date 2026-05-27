@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% set header_title = "Quick join | OpenPrep" %}
+
+{% block content %}
+  <section class="join-hero glass-panel">
+    <div>
+      <p class="eyebrow">Open access</p>
+      <h2>Start in seconds — no roll number, no gatekeeping.</h2>
+      <p class="hero-copy muted-strong">
+        Pick a display name, optional email, and your target track. You can refine skills, upload files, and generate a resume whenever you are ready.
+      </p>
+    </div>
+    <div class="join-stat">
+      <span>Built for</span>
+      <strong>IT · Non-IT · Product · Service · Competitive</strong>
+      <small>Open-source friendly, self-hosted Flask app</small>
+    </div>
+  </section>
+
+  <section class="form-panel wide elevate">
+    <div class="section-heading">
+      <p class="eyebrow">Quick start</p>
+      <h2>Create your workspace</h2>
+    </div>
+    <form method="post" class="student-form join-form">
+      <div class="form-section">
+        <h3>Basics</h3>
+        <div class="grid two">
+          <label>
+            Display name
+            <input name="name" required autocomplete="name" placeholder="How you want to appear">
+          </label>
+          <label>
+            Email (optional)
+            <input type="email" name="email" autocomplete="email" placeholder="you@domain.com">
+          </label>
+          <label>
+            Mobile (optional)
+            <input type="tel" name="phone" autocomplete="tel" placeholder="+91…">
+          </label>
+          <label class="grid-span-2">
+            Primary track
+            <select name="company_track">
+              {% for track in ["Product-Based", "Service-Based", "Competitive Coding", "Non-Technical Roles"] %}
+                <option value="{{ track }}">{{ track }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="grid-span-2">
+            Interests (optional)
+            <textarea name="interests" rows="2" placeholder="Stacks, domains, clubs…"></textarea>
+          </label>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="button primary glow" type="submit">Launch my dashboard</button>
+        <a class="button ghost" href="{{ url_for('add_student') }}">More fields (roll, role, notes)</a>
+        <a class="button ghost" href="{{ url_for('profiles') }}">Browse all profiles</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

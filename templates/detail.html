@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% set header_title = student.name ~ " · profile" %}
+
+{% block content %}
+  <section class="profile-hero elevate">
+    <div class="avatar large">{{ student.name[:1] }}</div>
+    <div>
+      <div class="profile-hero-meta">
+        <p class="eyebrow">Open profile</p>
+        <span class="op-id-pill" title="OpenPrep profile ID">{{ student.id }}</span>
+      </div>
+      <h2>{{ student.name }}</h2>
+      <p>
+        {% if student.roll_no %}<span class="candidate-ref-detail">Roll {{ student.roll_no }}</span> · {% endif %}{{ student.company_track }} · {{ student.target_role or "Role not set" }}
+      </p>
+      <div class="tags">
+        <span>{{ student.performance }}</span>
+        <span>Readiness {{ student.readiness_score }}</span>
+        <span>{{ student.grade }} grade band</span>
+      </div>
+    </div>
+    <div class="profile-actions">
+      <a class="button primary glow" href="{{ url_for('learn_index') }}">Track checklist</a>
+      <a class="button primary" href="{{ url_for('ai_coach', student_id=student.id) }}">AI coach</a>
+      <a class="button" href="{{ url_for('resume_builder', student_id=student.id) }}">Resume</a>
+      <a class="button" href="{{ url_for('edit_student', student_id=student.id) }}">Edit profile</a>
+      <form method="post" action="{{ url_for('set_active_profile', student_id=student.id) }}">
+        <button class="button ghost" type="submit">Pin workspace</button>
+      </form>
+      <a class="button ghost" href="{{ url_for('home') }}">Back</a>
+    </div>
+  </section>
+
+  {% if student.polished_resume or student.ai_coach_snapshot %}
+    <section class="panel elevate ai-workspace-strip">
+      <div class="section-heading compact">
+        <p class="eyebrow">AI workspace</p>
+        <h2>Saved AI outputs</h2>
+      </div>
+      <div class="ai-workspace-actions">
+        {% if student.polished_resume %}
+          <div class="ai-workspace-chip">
+            <strong>Resume polish</strong>
+            <span class="muted-block compact">{{ student.polished_resume_at or "Saved" }}</span>
+            <a class="button small primary" href="{{ url_for('download_polished_resume', student_id=student.id) }}">Download .txt</a>
+            <a class="button small" href="{{ url_for('resume_builder', student_id=student.id) }}">Open studio</a>
+          </div>
+        {% endif %}
+        {% if student.ai_coach_snapshot %}
+          <div class="ai-workspace-chip">
+            <strong>AI coach plan</strong>
+            <span class="muted-block compact">{{ student.ai_coach_at or "Saved" }} · focus {{ coach_focus_display(student) }}</span>
+            <a class="button small" href="{{ url_for('ai_coach', student_id=student.id) }}">Open coach</a>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="detail-grid detail-grid--profile">
+    <div class="panel elevate span-2 progress-infographic">
+      <div class="section-heading compact">
+        <p class="eyebrow">Dashboard progress</p>
+        <h2>Checklist drives this score</h2>
+      </div>
+      <div class="info-grid-2">
+        <div class="info-ring-wrap">
+          <div class="score-ring large-ring" style="--score: {{ [student.readiness_score, 100] | min }}%">
+            <strong>{{ student.readiness_score }}</strong>
+            <span>Blended readiness</span>
+          </div>
+          <p class="muted-block compact">Mixes your track skill estimate with checklist completion as you mark items on each <a href="{{ url_for('learn_index') }}">resource URL</a>.</p>
+        </div>
+        <div class="checklist-bars">
+          <div class="checklist-stat">
+            <span>Checklist</span>
+            <strong>{{ student.resource_done }}/{{ student.resource_total }}</strong>
+            <div class="track-mix-bar-track"><div class="track-mix-bar-fill" style="width: {{ student.resource_progress_pct }}%;"></div></div>
+            <small>{{ student.resource_progress_pct }}% complete</small>
+          </div>
+          <div class="checklist-stat">
+            <span>Week tasks</span>
+            <strong>{{ student.resource_tasks_done }}/{{ student.resource_tasks_total }}</strong>
+            {% set tp = (student.resource_tasks_done / student.resource_tasks_total * 100) if student.resource_tasks_total else 0 %}
+            <div class="track-mix-bar-track"><div class="track-mix-bar-fill track-mix-bar-fill--alt" style="width: {{ '%.1f'|format(tp) }}%;"></div></div>
+          </div>
+          <div class="checklist-stat">
+            <span>Interview signals</span>
+            <strong>{{ student.resource_signals_done }}/{{ student.resource_signals_total }}</strong>
+            {% set sp = (student.resource_signals_done / student.resource_signals_total * 100) if student.resource_signals_total else 0 %}
+            <div class="track-mix-bar-track"><div class="track-mix-bar-fill track-mix-bar-fill--signal" style="width: {{ '%.1f'|format(sp) }}%;"></div></div>
+          </div>
+          <div class="mini-stats inline-mini">
+            <span>Skill baseline <strong>{{ student.skill_readiness|round(1) }}</strong></span>
+            <span>Grade <strong>{{ student.grade }}</strong></span>
+            <span>{{ student.performance }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel elevate">
+      <div class="section-heading compact">
+        <p class="eyebrow">Contact</p>
+        <h2>How to reach you</h2>
+      </div>
+      <dl class="info-list">
+        <div><dt>Email</dt><dd>{{ student.email or "—" }}</dd></div>
+        <div><dt>Mobile</dt><dd>{{ student.phone or "—" }}</dd></div>
+        <div><dt>Interests</dt><dd>{{ student.interests or "—" }}</dd></div>
+      </dl>
+    </div>
+
+    <div class="panel elevate span-2 anchor-panel" id="progress-log">
+      <div class="section-heading compact">
+        <p class="eyebrow">Progress log</p>
+        <h2>Notes you add here</h2>
+      </div>
+      <form method="post" action="{{ url_for('add_progress', student_id=student.id) }}" class="inline-progress inline-progress--comfortable">
+        <label class="sr-only" for="progress-note">Progress note</label>
+        <input id="progress-note" name="note" type="text" placeholder="e.g., Finished heaps module, mock #2 completed" required autocomplete="off">
+        <button class="button primary" type="submit">Log it</button>
+      </form>
+      <div class="progress-feed">
+        {% for entry in student.progress_log %}
+          <div class="progress-item">
+            <span>{{ entry.at }}</span>
+            <p>{{ entry.note }}</p>
+          </div>
+        {% else %}
+          <p class="muted-block">No entries yet — capture wins while they are fresh.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="panel elevate span-2 anchor-panel" id="attachments">
+      <div class="section-heading compact">
+        <p class="eyebrow">Files</p>
+        <h2>Resume, portfolio, or notes</h2>
+      </div>
+      <form
+        method="post"
+        action="{{ url_for('upload_attachment', student_id=student.id) }}"
+        enctype="multipart/form-data"
+        class="upload-stack"
+        data-upload-form
+      >
+        <div class="upload-row">
+          <label class="file-drop" id="profile-file-drop">
+            <input type="file" name="file" id="profile-file-input" required aria-describedby="upload-status upload-staged-hint">
+            <span>Choose or drop · PDF, DOC/DOCX, PNG, JPG, TXT · max 5MB</span>
+          </label>
+          <button class="button primary" type="submit" data-upload-submit>Upload</button>
+        </div>
+        <div class="upload-staged" id="upload-staged" hidden>
+          <div class="upload-staged-avatar" id="upload-staged-avatar" aria-hidden="true">?</div>
+          <div class="upload-staged-meta">
+            <strong id="upload-staged-name">—</strong>
+            <span class="upload-staged-size" id="upload-staged-size"></span>
+          </div>
+          <button type="button" class="button small ghost" id="upload-staged-clear">Clear selection</button>
+        </div>
+        <p class="upload-status" id="upload-status" role="status" aria-live="polite"></p>
+        <p class="upload-hint" id="upload-staged-hint">Pick a file to see a preview card here, then press Upload.</p>
+      </form>
+      <div class="attachment-list">
+        {% for file in student.attachments %}
+          <div class="attachment-row">
+            <div>
+              <strong>{{ file.label }}</strong>
+              <small>{{ file.uploaded_at }}</small>
+            </div>
+            <div class="attachment-actions">
+              <a class="button small" href="{{ url_for('serve_attachment', stored_name=file.stored_name) }}" target="_blank" rel="noopener">Open</a>
+              <form method="post" action="{{ url_for('delete_attachment', student_id=student.id, index=loop.index0) }}" onsubmit="return confirm('Delete this file?');">
+                <button class="button small danger" type="submit">Delete</button>
+              </form>
+            </div>
+          </div>
+        {% else %}
+          <p class="muted-block">No uploads yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="panel elevate span-2 profile-notes-panel">
+      <div class="section-heading compact">
+        <p class="eyebrow">Notes</p>
+        <h2>Context & location</h2>
+      </div>
+      <p class="muted-block">{{ student.address or "No location notes." }}</p>
+      <p class="muted-block">{{ student.notes or "No additional remarks." }}</p>
+      <details class="danger-details">
+        <summary class="danger-details-summary">Advanced — delete this profile</summary>
+        <p class="muted-block compact danger-details-lede">This removes the profile, checklist progress for this ID, and uploaded files from this device.</p>
+        <form method="post" action="{{ url_for('delete_student', student_id=student.id) }}" onsubmit="return confirm('Delete this profile and all its files?');" class="danger-zone">
+          <button class="button small danger" type="submit">Delete profile permanently</button>
+        </form>
+      </details>
+    </div>
+  </section>
+{% endblock %}

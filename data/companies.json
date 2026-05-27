@@ -1,0 +1,35 @@
+{
+  "tracks": [
+    {
+      "name": "Product-Based",
+      "focus": "Strong DSA, CS fundamentals, projects, system thinking, and coding interviews.",
+      "companies": ["Google", "Microsoft", "Amazon", "Adobe", "Atlassian", "Flipkart", "PhonePe"],
+      "priority": ["DSA", "CS Fundamentals", "Projects", "Mock Interviews"]
+    },
+    {
+      "name": "Service-Based",
+      "focus": "Aptitude, communication, programming basics, SQL, OOP, and HR readiness.",
+      "companies": ["TCS", "Infosys", "Wipro", "Accenture", "Cognizant", "Capgemini", "HCL"],
+      "priority": ["Aptitude", "Communication", "SQL", "Programming Basics"]
+    },
+    {
+      "name": "Competitive Coding",
+      "focus": "Speed, pattern recognition, contests, data structures, and algorithmic depth.",
+      "companies": ["Codeforces", "CodeChef", "LeetCode", "HackerRank", "ICPC Prep"],
+      "priority": ["DSA", "Graphs", "Dynamic Programming", "Timed Practice"]
+    },
+    {
+      "name": "Non-Technical Roles",
+      "focus": "Communication, aptitude, business understanding, documentation, and presentation.",
+      "companies": ["Business Analyst", "Product Analyst", "Support Engineer", "Technical Writer"],
+      "priority": ["Communication", "Aptitude", "Excel/SQL", "Case Discussion"]
+    }
+  ],
+  "featured_companies": [
+    {"name": "Amazon", "type": "Product-Based", "rounds": "OA, DSA, CS fundamentals, behavioral"},
+    {"name": "TCS NQT", "type": "Service-Based", "rounds": "Aptitude, coding, communication, HR"},
+    {"name": "Infosys", "type": "Service-Based", "rounds": "Aptitude, programming, technical interview"},
+    {"name": "Microsoft", "type": "Product-Based", "rounds": "DSA, problem solving, projects, design basics"},
+    {"name": "Accenture", "type": "Service-Based", "rounds": "Cognitive, technical, coding, communication"}
+  ]
+}

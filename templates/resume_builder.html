@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% set header_title = "Resume studio · " ~ student.name %}
+
+{% block content %}
+  <section class="profile-hero elevate">
+    <div class="avatar large">{{ student.name[:1] }}</div>
+    <div>
+      <p class="eyebrow">Resume studio</p>
+      <h2>{{ student.name }}</h2>
+      <p>{{ student.target_role or "Target role not set" }} · {{ student.company_track }}</p>
+    </div>
+    <div class="profile-actions">
+      <a class="button" href="{{ url_for('ai_coach', student_id=student.id) }}">AI coach</a>
+      <a class="button ghost" href="{{ url_for('edit_student', student_id=student.id) }}">Edit facts</a>
+    </div>
+  </section>
+
+  <div class="resume-grid">
+    <section class="panel elevate resume-source-panel">
+      <header class="resume-source-head">
+        <p class="eyebrow">Profile → resume</p>
+        <h2>Source text</h2>
+      </header>
+      <p class="resume-source-lede">Auto-built from your saved profile. Edit skills and experience under <strong>Edit facts</strong>, then reload this page for an updated block.</p>
+      <div class="resume-source-body">
+        <pre class="resume-pre resume-pre--source" id="resume-draft">{{ draft_resume }}</pre>
+      </div>
+      <div class="resume-source-actions">
+        <button class="button primary" type="button" data-copy-target="#resume-draft" data-copy-label="Copy text" data-copy-done="Copied">Copy text</button>
+        <a class="button ghost" href="{{ url_for('student_detail', student_id=student.id) }}">Back to profile</a>
+      </div>
+    </section>
+
+    <section class="panel elevate ai-panel">
+      <div class="section-heading compact">
+        <p class="eyebrow">Optional polish</p>
+        <h2>AI-enhanced version</h2>
+      </div>
+
+      {% if saved_polish and saved_polish_at %}
+        <details class="saved-polish-banner">
+          <summary>Saved polish on profile ({{ saved_polish_at }})</summary>
+          <pre class="resume-pre compact-pre">{{ saved_polish }}</pre>
+          <div class="saved-polish-actions">
+            <a class="button small primary" href="{{ url_for('download_polished_resume', student_id=student.id) }}">Download saved .txt</a>
+            <form method="post" class="inline-form-row" onsubmit="return confirm('Remove saved polish from this profile?');">
+              <input type="hidden" name="action" value="clear_saved_polish">
+              <button class="button small ghost" type="submit">Clear saved copy</button>
+            </form>
+          </div>
+        </details>
+      {% endif %}
+
+      {% if ai_resume %}
+        <p class="muted-block compact">Edit below if you like, then copy or save to your profile.</p>
+        <form method="post" class="stacked-form">
+          <input type="hidden" name="action" value="save_polish">
+          <textarea name="polish_body" id="resume-polish-edit" class="resume-textarea-polish" rows="22" spellcheck="true">{{ ai_resume }}</textarea>
+          <div class="form-actions wrap">
+            <button class="button primary" type="button" data-copy-target="#resume-polish-edit" data-copy-label="Copy polish" data-copy-done="Copied">Copy polish</button>
+            <button class="button" type="button" data-download-text="#resume-polish-edit" data-download-filename="openprep-{{ student.id }}-resume-polish.txt">Download .txt</button>
+            <button class="button glow" type="submit">Save to profile</button>
+          </div>
+        </form>
+
+        <form method="post" class="stacked-form polish-again-form">
+          <input type="hidden" name="action" value="ai_polish">
+          <label class="polish-style-label">
+            Polish style
+            <select name="polish_style">
+              <option value="standard" {% if polish_style == 'standard' %}selected{% endif %}>Balanced</option>
+              <option value="concise" {% if polish_style == 'concise' %}selected{% endif %}>Concise (one-page)</option>
+              <option value="detailed" {% if polish_style == 'detailed' %}selected{% endif %}>Detailed bullets</option>
+            </select>
+          </label>
+          <button class="button ghost" type="submit">Polish again</button>
+        </form>
+      {% elif ai_polish_attempt and llm_configured %}
+        <p class="muted-block">The model did not return text. If you use Groq, create a key at <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> and set <code>GROQ_API_KEY=gsk_...</code> in <code>.env</code> with no quotes. Then restart the app.</p>
+        {% if ai_polish_error %}
+          <pre class="llm-error-detail">{{ ai_polish_error }}</pre>
+        {% endif %}
+        {% if ai_polish_error and ('401' in ai_polish_error or 'invalid api key' in ai_polish_error|lower) %}
+          <p class="muted-block compact">
+            <strong>HTTP 401</strong> means Groq rejected this key (wrong, revoked, or typo). Open <a href="https://console.groq.com/keys" target="_blank" rel="noopener">API keys</a>, create a <strong>new</strong> key, paste it as <code>GROQ_API_KEY=gsk_...</code> on one line in this project&rsquo;s <code>.env</code> (no spaces around <code>=</code>), save, then restart Flask. The app reads that file directly, so you do not need a Windows system env var.
+          </p>
+        {% endif %}
+        <form method="post" class="stacked-form">
+          <input type="hidden" name="action" value="ai_polish">
+          <label class="polish-style-label">
+            Polish style
+            <select name="polish_style">
+              <option value="standard" {% if polish_style == 'standard' %}selected{% endif %}>Balanced</option>
+              <option value="concise" {% if polish_style == 'concise' %}selected{% endif %}>Concise (one-page)</option>
+              <option value="detailed" {% if polish_style == 'detailed' %}selected{% endif %}>Detailed bullets</option>
+            </select>
+          </label>
+          <button class="button primary glow" type="submit">Retry AI polish</button>
+        </form>
+      {% else %}
+        <form method="post" class="stacked-form">
+          <input type="hidden" name="action" value="ai_polish">
+          {% if llm_configured %}
+            <p class="muted-block">
+              Uses the same facts as the draft on the left. Pick a style, then generate. Verify accuracy before sharing.
+            </p>
+          {% else %}
+            <p class="muted-block">
+              Add <code>GROQ_API_KEY</code> from <a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq Cloud</a> to <code>.env</code> (one line, no quotes), restart the app, then generate. OpenAI is optional via <code>OPENAI_API_KEY</code> only if you do not set Groq.
+            </p>
+          {% endif %}
+          <label class="polish-style-label">
+            Polish style
+            <select name="polish_style">
+              <option value="standard" {% if polish_style == 'standard' %}selected{% endif %}>Balanced</option>
+              <option value="concise" {% if polish_style == 'concise' %}selected{% endif %}>Concise (one-page)</option>
+              <option value="detailed" {% if polish_style == 'detailed' %}selected{% endif %}>Detailed bullets</option>
+            </select>
+          </label>
+          <button class="button primary glow" type="submit" {% if not llm_configured %}disabled{% endif %}>Generate AI polish</button>
+        </form>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

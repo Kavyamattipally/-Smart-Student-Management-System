@@ -1,0 +1,102 @@
+[
+  {
+    "id": "OP173501",
+    "legacy_ids": [
+      "OP0001",
+      "6a616c7232fc461e8f8eced224382afa",
+      "d58a3ab05c3943719587a50f578e0ba3"
+    ],
+    "roll_no": "",
+    "name": "Thiru",
+    "email": "saiharsha3377@gmail.com",
+    "phone": "6309535177",
+    "course": "",
+    "year": "1st Year",
+    "company_track": "Product-Based",
+    "target_role": "",
+    "interests": "AI",
+    "problems_solved": 0,
+    "mock_interviews": 0,
+    "gender": "",
+    "dob": "",
+    "guardian": "",
+    "address": "",
+    "status": "Active",
+    "attendance": 70,
+    "notes": "",
+    "linkedin": "",
+    "skills": "",
+    "education_summary": "",
+    "experience_summary": "",
+    "achievements": "",
+    "marks": {
+      "dsa": 50.0,
+      "aptitude": 50.0,
+      "cs_fundamentals": 50.0,
+      "web_development": 50.0,
+      "projects": 50.0,
+      "communication": 50.0
+    },
+    "progress_log": [],
+    "attachments": [
+      {
+        "label": "Harsha_Resume_Apr.pdf",
+        "stored_name": "71743cb54ce54615a542d58a516c5106_Harsha_Resume_Apr.pdf",
+        "uploaded_at": "2026-05-13 11:40 UTC"
+      }
+    ],
+    "completed_resources": [
+      "week-1-dsa-foundations-task-1",
+      "signal-resume-building",
+      "signal-project-explanation"
+    ],
+    "polished_resume": "",
+    "polished_resume_at": "",
+    "ai_coach_snapshot": "",
+    "ai_coach_at": "",
+    "ai_coach_focus": ""
+  },
+  {
+    "id": "OP720445",
+    "roll_no": "",
+    "name": "Harsha",
+    "email": "saiharsha377@gmail.com",
+    "phone": "6669995550",
+    "course": "",
+    "year": "1st Year",
+    "company_track": "Non-Technical Roles",
+    "target_role": "",
+    "interests": "HR",
+    "problems_solved": 0,
+    "mock_interviews": 0,
+    "gender": "",
+    "dob": "",
+    "guardian": "",
+    "address": "",
+    "status": "Active",
+    "attendance": 70,
+    "notes": "",
+    "linkedin": "",
+    "skills": "",
+    "education_summary": "",
+    "experience_summary": "",
+    "achievements": "",
+    "marks": {
+      "dsa": 50.0,
+      "aptitude": 50.0,
+      "cs_fundamentals": 50.0,
+      "web_development": 50.0,
+      "projects": 50.0,
+      "communication": 50.0
+    },
+    "progress_log": [],
+    "attachments": [],
+    "completed_resources": [],
+    "polished_resume": "",
+    "polished_resume_at": "",
+    "ai_coach_snapshot": "",
+    "ai_coach_at": "",
+    "ai_coach_focus": "",
+    "legacy_ids": []
+  }
+]
